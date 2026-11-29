@@ -53,6 +53,32 @@ def parse_arguments():
     return {key: value for key, value in args.items() if value is not None}
 
 
+def inv_json_candidates(station, extension=None):
+    """
+    The analysis strategy files invsnr looks for, in the order it looks.
+
+    Parameters
+    ----------
+    station : str
+        4 character station name
+    extension : str, optional
+        analysis strategy name
+
+    Returns
+    -------
+    candidates : list of str
+        full path of each json: where invsnr_input writes it, followed for the
+        default strategy by the two places it was kept in earlier versions
+
+    """
+    jsondir = os.environ['REFL_CODE'] + '/input/'
+    if extension is not None:
+        return [jsondir + station + '/inv/' + station + '.' + extension + '.json']
+    return [jsondir + station + '/inv/' + station + '.inv.json',
+            jsondir + station + '/' + station + '.inv.json',
+            jsondir + station + '.inv.json']
+
+
 def invsnr(station: str, year: int, doy: int, signal: str, extension: str=None, peak2noise: float = 2.5, constel: str = None, 
         screenstats: bool = False, dec: int = 1, polydeg: int = 2, snrfit: bool = True, plt: bool = False,
         doy_end: int = None, lspfigs: bool = False, snrfigs: bool = False, knot_space: float = 3, 
@@ -209,32 +235,17 @@ def invsnr(station: str, year: int, doy: int, signal: str, extension: str=None, 
     # environment variable for the file inputs
     xdir = os.environ['REFL_CODE']
 
-    # location of the analysis inputs, if it exists
-    jsondir  = xdir + '/input/'
-    # old
-    instructions1 =  jsondir + station + '/' + station + '.inv.json'
-
-    instructions2 =  jsondir + station + '.inv.json'
-    ext = extension
-
-    if ext is not None:
-        instructions2 =  jsondir + station + '/inv/' + station + '.' + ext + '.json'
-        instructions1 = 'None'
-
     if json_override is False:
-        if os.path.isfile(instructions1):
-            with open(instructions1) as f:
-                station_config = json.load(f)
-            print('Instruction file found here : ', instructions1) 
-        elif os.path.isfile(instructions2):
-                with open(instructions2) as f:
-                    station_config = json.load(f)
-                print('Instruction file found : ', instructions2)
-        else:
+        candidates = inv_json_candidates(station, extension)
+        found = next((name for name in candidates if os.path.isfile(name)), None)
+        if found is None:
             print('Could not find the json. Looked here: ')
-            print(instructions1)
-            print(instructions2)
+            for name in candidates:
+                print(name)
             sys.exit()
+        with open(found) as f:
+            station_config = json.load(f)
+        print('Instruction file found here : ', found)
     else:
         instructions2 = json_override
         if os.path.isfile(instructions2):
