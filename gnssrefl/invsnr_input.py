@@ -27,7 +27,7 @@ def parse_arguments():
     parser.add_argument("-e2", default=None, type=float, help="Upper limit elev. angle (deg), default 15")
 
     parser.add_argument("-azim1", default=None, type=float, help="Lower limit azimuth angle (deg), default 0")
-    parser.add_argument("-azim2", default=None, type=float, help="Upper limit azimuth angle (deg), default 360")
+    parser.add_argument("-azim2", default=None, type=float, help="Upper limit azimuth angle (deg), default 360. If smaller than azim1 the range runs through north")
     parser.add_argument("-peak2noise", default=None, type=float, help="Peak2noise QC criterion")
 
     parser.add_argument("-lat", help="Latitude (degrees)", type=str, default=None)
@@ -75,7 +75,8 @@ def invsnr_input(station: str, h1: float=1, h2: float=8, e1: float=5, e2: float=
     azim1 : float 
         Lower limit azimuth angle (deg)
     azim2 : float 
-        Upper limit azimuth angle (deg)
+        Upper limit azimuth angle (deg). If it is smaller than azim1 
+        the range runs through north, i.e. azim1 to 360 and 0 to azim2
     lat : float, optional
         Latitude (degrees)
     lon : float, optional
@@ -128,8 +129,7 @@ def invsnr_input(station: str, h1: float=1, h2: float=8, e1: float=5, e2: float=
         sys.exit()
 
     if a1 > a2:
-        print('a1 must be less than a2.', a1, a2, ' Exiting.')
-        sys.exit()
+        print('azim1 is larger than azim2, so the azimuth range runs through north:', a1, 'to 360 and 0 to', a2)
 
     # make groupings of RH, ele, and azim limits
     station_config['rhlims'] = [h1, h2]

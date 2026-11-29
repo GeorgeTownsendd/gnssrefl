@@ -82,6 +82,9 @@ can set a single range of azimuth ranges. But as it was written by the original 
 two distinct sets of azimuth regions. I do not think this will be hard to change - so feel free to give it a look 
 and submit a pull request.
 
+A single range may run through north: give the larger azimuth first, e.g. <code>-azim1 240 -azim2 80</code> keeps 
+azimuths from 240 to 360 and from 0 to 80.
+
 III. Run invsnr
 
 *Required inputs*
