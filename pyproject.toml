@@ -33,6 +33,9 @@ dependencies = [
 [tool.setuptools.packages.find]
 include = ["gnssrefl*"]
 
+[tool.setuptools.package-data]
+gnssrefl = ["vegetation_models/*.txt"]
+
 [project.urls]
 "Documentation" = "https://gnssrefl.readthedocs.io/en/latest/"
 "Source" = "https://github.com/kristinemlarson/gnssrefl/"
